@@ -4,7 +4,7 @@ import numpy as np
 
 SR = 48000
 # the sound each category gets when --sfx is on; any effect can override with "sfx": "<name>" or "none"
-DEFAULT = {'camera': 'whoosh', 'looks': 'whoosh', 'backdrop': 'thud', 'cards': 'pop', 'widgets': 'click', 'stickers': 'thud', 'text': 'none'}
+DEFAULT = {'camera': 'whoosh', 'looks': 'whoosh', 'backdrop': 'thud', 'cards': 'pop', 'widgets': 'click', 'stickers': 'thud', 'longform': 'whoosh', 'text': 'none'}
 
 
 def _t(d): return np.arange(int(SR * d)) / SR

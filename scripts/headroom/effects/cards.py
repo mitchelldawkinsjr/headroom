@@ -3,7 +3,7 @@ from ..core import *
 
 
 # ---------- the 22 effects ----------
-@effect('noise', 'reels pile up behind your head, one every quarter second')
+@effect('reel-pile', 'reels pile up behind your head, one every quarter second')
 def fx_noise(c, e):
     cw = int(c.W * float(e.o.get('size', 0.34)))
     def setup():
@@ -19,7 +19,7 @@ def fx_noise(c, e):
         place(c, cards[i % len(cards)], x * c.W, y * c.H, 0.6 + 0.4 * k, r, clamp((c.lt - t0) / 0.08) * out, behind=True)
 
 
-@effect('lineup', 'numbered tiles fan out in an arc above your head')
+@effect('tile-arc', 'numbered tiles fan out in an arc above your head')
 def fx_lineup(c, e):
     names = e.o.get('text', '|'.join(NAMES)).split('|')
     tw = int(c.W * 0.105)
@@ -50,7 +50,7 @@ def fx_lineup(c, e):
         place(c, tiles[i], x, y + (1 - k) * 40, 0.5 + 0.5 * k, r, clamp((c.lt - t0) / 0.1) * out, behind=True)
 
 
-@effect('orbit', 'your reels circle your head: in front at the bottom, behind you at the top')
+@effect('reel-orbit', 'your reels circle your head: in front at the bottom, behind you at the top')
 def fx_orbit(c, e):
     K = int(e.o.get('count', 6)); cw = int(c.W * float(e.o.get('size', 0.2)))
     cards = cached(e, 'cards', lambda: [card(vary(im, i) if e.o.get('images') is None else im, cw) for i, im in enumerate(e.cards)])
@@ -66,7 +66,7 @@ def fx_orbit(c, e):
               -6 * math.cos(th), out * clamp(c.lt / 0.15), behind=depth < 0, guard=depth >= 0)
 
 
-@effect('check-pills', 'grid-paper room, your reels pinned behind you and blue pills that get clicked')
+@effect('pill-clicks', 'grid-paper room, your reels pinned behind you and blue pills that get clicked')
 def fx_check_pills(c, e):
     W, H = c.W, c.H; k = ramp(c, e, 0.15, 0); m = c.m[..., None]; al = fade(c, e)
     if (W, H) not in _gp:
@@ -108,7 +108,7 @@ def fx_check_pills(c, e):
         place(c, cu, px + (tx - px) * q + ph * 0.3 + cu.width / 2, py + (ty - py) * q + ph * 0.1 + cu.height / 2, 1, 0, al)
 
 
-@effect('profile-wall', 'your profile grid fills the wall behind you while a counter ticks up')
+@effect('grid-wall', 'your profile grid fills the wall behind you while a counter ticks up')
 def fx_profile_wall(c, e):
     W, H = c.W, c.H; al = fade(c, e)
     def wall():
@@ -169,8 +169,9 @@ def fx_tier_list(c, e):
     if c.lt > 0.4: place(c, tl, sx + (ex - sx) * q, sy + (ey - sy) * q, 1.25 - 0.25 * clamp(q), 18 * (1 - clamp(q)), al, guard=True)
 
 
-@effect('broll-split', 'split screen: b-roll on top with a price-tag sticker, you on the bottom')
+@effect('broll-panel', 'split screen: b-roll on top with a price-tag sticker, you on the bottom')
 def fx_broll_split(c, e):
+    if wide(c) and e.o.get('layout') != 'full': return broll_side(c, e)
     W, H = c.W, c.H; k = ease_out(c.lt / 0.3) * clamp((e.d - c.lt) / 0.2); al = fade(c, e)
     shift(c, (H * 0.72 - c.fy) * k)
     sh = int(H * 0.5 * k)
@@ -218,7 +219,7 @@ def fx_phone_fan(c, e):
         place(c, ph_[i], cx + o * W * 0.19 * q, cy + o * o * W * 0.025 * q, 0.9, -o * 11 * q, al * clamp((c.lt - 0.2) / 0.1), guard=True)
 
 
-@effect('carousel-spin', 'your reels spin around you in a 3D carousel, then slow to a stop')
+@effect('reel-carousel', 'your reels spin around you in a 3D carousel, then slow to a stop')
 def fx_carousel_spin(c, e):
     K = int(e.o.get('count', max(6, min(12, len(e.cards))))); cw = int(c.W * float(e.o.get('size', 0.3)))
     def mk():
@@ -246,7 +247,7 @@ def fx_carousel_spin(c, e):
               out * clamp(c.lt / 0.12) * (0.85 + 0.15 * depth), behind=depth < 0, guard=depth >= 0)
 
 
-@effect('place-in-grid', 'you shrink into the centre tile of your 3x3 profile grid on frosted glass, then 8 of your reels pop in around you, one per frame, view counts on every tile')
+@effect('you-in-grid', 'you shrink into the centre tile of your 3x3 profile grid on frosted glass, then 8 of your reels pop in around you, one per frame, view counts on every tile')
 def fx_place_in_grid(c, e):
     W, H = c.W, c.H; g, m = int(33 * W / 2160), int(68 * W / 2160)
     tw = (W - 2 * m - 2 * g) // 3; th = int(tw * 16 / 9); top = (H - (3 * th + 2 * g)) // 2; r = int(28 * W / 2160)
@@ -267,7 +268,7 @@ def fx_place_in_grid(c, e):
     if p > 0.95: d = Image.new('RGBA', (tw + 8, th + 8), (0, 0, 0, 0)); ImageDraw.Draw(d).rounded_rectangle([2, 2, tw + 5, th + 5], r + 2, outline=(217, 119, 87, 255), width=8); comp(c, d, cx - 4, cy - 4)
 
 
-@effect('fan-build', 'your reel covers deal into a fan behind your head, one card at a time')
+@effect('card-fan', 'your reel covers deal into a fan behind your head, one card at a time')
 def fx_fan_build(c, e):
     n = int(e.o.get('count', 13)); al = fade(c, e); cw = int(c.W * 0.15)
     cards = cached(e, 'cards', lambda: [card(vary(e.cards[i % len(e.cards)], i) if e.o.get('images') is None else e.cards[i % len(e.cards)], cw, 0.05) for i in range(n)])
@@ -279,7 +280,7 @@ def fx_fan_build(c, e):
         place(c, cards[i], px + R * math.sin(r), py - R * math.cos(r), 1, -a, al, behind=True)
 
 
-@effect('logo-pop', 'your logos pop onto white tiles and spin round your head: in front at the bottom, behind at the top')
+@effect('logo-orbit', 'your logos pop onto white tiles and spin round your head: in front at the bottom, behind at the top')
 def fx_logo_pop(c, e):
     n = int(e.o.get('count', min(5, max(3, len(e.cards))))); al = fade(c, e); ts = int(c.W * 0.2 * float(e.o.get('size', 1)))
     def tile(src):
@@ -298,3 +299,26 @@ def fx_logo_pop(c, e):
         k = pop(c, 0.07 * i, 0.3)
         if k <= 0: continue
         place(c, tiles[i], x, y, k * (0.78 + 0.22 * z), 0, al * clamp(k * 2), behind=z < 0, guard=z >= 0)
+
+
+def broll_side(c, e):
+    """Wide frames: the b-roll slides in as a rounded panel in the free space beside you, price tag on top."""
+    k = ease_out(c.lt / 0.3) * clamp((e.d - c.lt) / 0.2)
+    if 'col' not in e.state: e.state['col'] = side_column(c, 1.0)
+    x0, x1 = e.state['col']; pw = x1 - x0; ph = int(c.H * 0.78); r = int(pw * 0.05)
+    def panel():
+        src = e.cards[int(e.o.get('pick', 0)) % len(e.cards)].convert('RGB')
+        s = max(pw / src.width, ph / src.height); im = src.resize((int(src.width * s) + 1, int(src.height * s) + 1), Image.BILINEAR)
+        l, t = (im.width - pw) // 2, (im.height - ph) // 2; im = im.crop((l, t, l + pw, t + ph)).convert('RGBA')
+        mk = Image.new('L', (pw, ph), 0); ImageDraw.Draw(mk).rounded_rectangle([0, 0, pw - 1, ph - 1], r, fill=255); im.putalpha(mk)
+        ImageDraw.Draw(im).rounded_rectangle([1, 1, pw - 2, ph - 2], r, outline=(255, 255, 255, 230), width=max(2, pw // 160))
+        return shadowed(im, 18, 8, 120)
+    p = cached(e, 'panel', panel); slide = (1 - k) * (c.W * 0.15) * (1 if x0 > c.fx else -1)
+    place(c, p, (x0 + x1) / 2 + slide, c.H / 2, 0.92 + 0.08 * k, 0, k)
+    tag = cached(e, 'tag', lambda: text_img(e.o.get('text', '4 hrs  →  4 min'), pw * 0.075, 'uib', (16, 16, 18)))
+    tw, th = int(tag.width + pw * 0.12), int(tag.height * 1.25)
+    st = Image.new('RGBA', (tw, th), (0, 0, 0, 0)); d = ImageDraw.Draw(st); n = th * 0.5
+    d.polygon([(0, th / 2), (n, 0), (tw, 0), (tw, th), (n, th)], fill=(255, 255, 255, 255))
+    d.ellipse([n * 0.55, th / 2 - n * 0.16, n * 0.87, th / 2 + n * 0.16], fill=(200, 200, 205, 255))
+    st.alpha_composite(tag, (int(n * 1.05), (th - tag.height) // 2))
+    place(c, shadowed(st, 12, 6, 110), x0 + pw * 0.62, c.H * 0.2, 0.5 + 0.5 * pop(c, 0.3), 8, fade(c, e) * clamp((c.lt - 0.3) / 0.08))

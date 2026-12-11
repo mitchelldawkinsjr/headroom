@@ -1,5 +1,5 @@
 """Importing this registers every effect. One module per category; the module name is the category --list shows."""
-from . import camera, looks, backdrop, cards, widgets, stickers, text  # noqa: F401
+from . import camera, looks, backdrop, cards, widgets, stickers, longform, text  # noqa: F401
 
 # Optional private effects, not part of the public pack: put fx_private.py next to scripts/fx.py,
 # starting with `from headroom.core import *`, and its @effect functions load too.

@@ -2,7 +2,7 @@
 from ..core import *
 
 
-@effect('reject-stamp', 'a big red stamp slams onto the screen')
+@effect('red-stamp', 'a big red stamp slams onto the screen')
 def fx_reject_stamp(c, e):
     word = e.o.get('text', 'REJECTED').upper(); col = rgb(e.o.get('color'), (214, 40, 40))
     def build():
@@ -23,7 +23,7 @@ def fx_reject_stamp(c, e):
     place(c, st, c.W / 2, y, sc, float(e.o.get('angle', 12)), k * clamp((e.d - c.lt) / 0.2), guard=True)
 
 
-@effect('scribble', 'marker doodles draw themselves around you')
+@effect('marker-doodles', 'marker doodles draw themselves around you')
 def fx_scribble(c, e):
     col = rgb(e.o.get('color'), YELLOW) + (255,); wd = max(6, c.W // 130)
     lay = Image.new('RGBA', (c.W, c.H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -47,7 +47,7 @@ def fx_scribble(c, e):
         place(c, lab, lx, ly - lab.height * 0.15, 0.7 + 0.3 * ease_back((c.lt - 0.7) / 0.3), 8, al)
 
 
-@effect('split-headline', 'a clean headline card slides down and pushes you into the bottom of the frame')
+@effect('headline-slide', 'a clean headline card slides down and pushes you into the bottom of the frame')
 def fx_split_headline(c, e):
     k = ease_out(c.lt / 0.38) * clamp((e.d - c.lt) / 0.25)
     ch = c.H * float(e.o.get('height', 0.36))
@@ -80,7 +80,7 @@ def fx_split_headline(c, e):
     place(c, shadowed(pill, 10, 4, 80), W * 0.93 - pill.width / 2, top + pill.height * 0.95, 0.6 + 0.4 * pop(c, 0.62), 0, clamp((c.lt - 0.62) / 0.1) * k, guard=True)
 
 
-@effect('headline-box', 'a punch-in with a clean two-line headline, the second line in a white box')
+@effect('headline-zoom', 'a punch-in with a clean two-line headline, the second line in a white box')
 def fx_headline_box(c, e):
     face_cam(c, 1 + (float(e.o.get('zoom', 1.2)) - 1) * ease_out(c.lt / 0.22), 0.45)
     W = c.W; al = fade(c, e); lines = e.o.get('text', 'How I got Claude|to edit my reels.').split('|')
@@ -99,7 +99,7 @@ def fx_headline_box(c, e):
         y += S * 1.3
 
 
-@effect('tape-label', 'a strip of yellow tape with your line lands on your chest')
+@effect('tape-strip', 'a strip of yellow tape with your line lands on your chest')
 def fx_tape_label(c, e):
     k = pop(c, 0.05, 0.25) * fade(c, e)
     if k <= 0: return
@@ -113,7 +113,7 @@ def fx_tape_label(c, e):
     place(c, im, c.W / 2, clamp(c.fy + c.fw * 1.6, c.H * 0.45, c.H * 0.68), 0.85 + 0.15 * k, 0, clamp(k * 1.5), guard=True)
 
 
-@effect('knockout-text', 'a big word over a colour block with your next word cut out of it, so the video shows through the letters')
+@effect('cutout-word', 'a big word over a colour block with your next word cut out of it, so the video shows through the letters')
 def fx_knockout_text(c, e):
     al = pop(c, 0, 0.22) * fade(c, e)
     if al <= 0: return

@@ -2,7 +2,7 @@
 from ..core import *
 
 
-@effect('backdrop-word', 'a giant word drops in behind you')
+@effect('big-word-behind', 'a giant word drops in behind you')
 def fx_backdrop_word(c, e):
     word = e.o.get('text', 'CLAUDE')
     im = cached(e, 'w', lambda: fit_text(word, c.W * 0.94, e.o.get('font', 'bold'), fill=rgb(e.o.get('color'), CREAM), shadow=10))
@@ -12,7 +12,7 @@ def fx_backdrop_word(c, e):
     place(c, im, c.W / 2 * 0.6 + c.fx * 0.4, y, alpha=clamp((e.d - c.lt) / 0.2), behind=True)
 
 
-@effect('the-bill', 'prints every instruction like a ticket, into the wall above your head')
+@effect('receipt-print', 'prints every instruction like a ticket, into the wall above your head')
 def fx_bill(c, e):
     lines = e.o.get('text', 'ORDER #1021|1x orbit|1x spotlight|1x lean-in|cut the dead air|TOTAL: 1 prompt').split('|')
     def build():
@@ -45,7 +45,7 @@ def fx_bill(c, e):
     place(c, shadowed(slot, 10, 6, 140), cx, slot_y, alpha=al * clamp(c.lt / 0.15), behind=True)
 
 
-@effect('shortcut-rain', 'keyboard keys rain down behind you')
+@effect('key-rain', 'keyboard keys rain down behind you')
 def fx_shortcut_rain(c, e):
     keys = e.o.get('text', 'cmd|/|C|V|Z|esc|tab|shift|enter|opt').split('|')
     ks = int(c.W * 0.1)
@@ -64,7 +64,7 @@ def fx_shortcut_rain(c, e):
         place(c, caps[i % len(caps)], c.W * (0.04 + 0.92 * x), y, 0.75 + 0.35 * v, r0 + w * (c.lt - t0), clamp((e.d - c.lt) / 0.2), behind=True)
 
 
-@effect('cover-star', 'you become a magazine cover, with the title behind your head')
+@effect('magazine-cover', 'you become a magazine cover, with the title behind your head')
 def fx_cover_star(c, e):
     if e.o.get('look') == 'editorial': return cover_editorial(c, e)
     k = ease_out(c.lt / 0.35); al = clamp((e.d - c.lt) / 0.2)
@@ -92,7 +92,7 @@ def fx_cover_star(c, e):
     comp(c, bc, c.W * 0.95 - bc.width, c.H * 0.93 - bc.height, al * k, guard=True)
 
 
-@effect('red-collage', 'black and white you, a giant red word behind, kinetic type stacked beside you')
+@effect('red-poster', 'black and white you, a giant red word behind, kinetic type stacked beside you')
 def fx_red_collage(c, e):
     k = ramp(c, e, 0.15, 0); m = c.m[..., None]
     bw = grade(c.img, 'bw'); out = bw * m + bw * 0.62 * (1 - m)
@@ -117,7 +117,7 @@ def fx_red_collage(c, e):
     place(c, tag, c.W * 0.07 + dot.width + tag.width / 2, c.H * 0.93, alpha=al * k, guard=True)
 
 
-@effect('pastel-word', 'a soft lavender backdrop, a giant word behind you and a profile card that gets followed')
+@effect('pastel-profile', 'a soft lavender backdrop, a giant word behind you and a profile card that gets followed')
 def fx_pastel_word(c, e):
     W, H = c.W, c.H; k = ramp(c, e, 0.2, 0); m = c.m[..., None]; al = fade(c, e)
     if (W, H) not in _grad:
@@ -149,7 +149,7 @@ def fx_pastel_word(c, e):
     place(c, cu, sx + (tx - sx) * ck + cu.width / 2, sy + (ty - sy) * ck + cu.height / 2, 0.85 if on and c.lt - at < 0.15 else 1, 0, al * clamp((c.lt - 0.25) / 0.1))
 
 
-@effect('headline-wall', 'a wall of your own reel headlines piles up behind your head, then your total views pop in front')
+@effect('headline-pile', 'a wall of your own reel headlines piles up behind your head, then your total views pop in front')
 def fx_headline_wall(c, e):
     W, H = c.W, c.H; u = W / 1080; al = fade(c, e)
     items = [x.split('::') for x in e.o.get('text', 'Protect your personal data with ChatGPT Agent Mode::197K views|Easiest no-code scroll animation websites::124K views|'
@@ -190,7 +190,7 @@ def fx_headline_wall(c, e):
         place(c, shadowed(pill, 18, 8, 110), W / 2, max(c.fy + c.fw * 1.8, H * 0.6), 0.6 + 0.4 * pop(c, t1, 0.3), -3, al * clamp((c.lt - t1) / 0.08), guard=True)
 
 
-@effect('match-cut', 'news pages cut on one word, locked in place behind your head')
+@effect('news-cut', 'news pages cut on one word, locked in place behind your head')
 def fx_match_cut(c, e):
     k = clamp(c.lt / 0.06) * fade(c, e, 0.12)
     face_cam(c, 1 + 0.06 * ease_out(c.lt / e.d), 0.44)
@@ -243,7 +243,7 @@ def fx_led_sign(c, e):
         c.img[ya:yb, xa:xb] = np.clip(c.img[ya:yb, xa:xb] + sub, 0, 1)
 
 
-@effect('huge-strike', 'one huge serif word fills the wall behind you, then a red line crosses it out')
+@effect('cross-out-word', 'one huge serif word fills the wall behind you, then a red line crosses it out')
 def fx_huge_strike(c, e):
     al = fade(c, e)
     t = cached(e, 't', lambda: fit_text(e.o.get('text', '8 HOURS'), c.W * 0.9, 'didone', int(c.W * 0.28), fill=CREAMY, shadow=10))
@@ -256,7 +256,7 @@ def fx_huge_strike(c, e):
         hand_path(ImageDraw.Draw(lay), pts, RED + (255,), max(6, c.W // 80), k); comp(c, to_np(lay), 0, 0, al, behind=True)
 
 
-@effect('crayon-write', 'a red crayon writes your word behind your head, then underlines it')
+@effect('crayon-word', 'a red crayon writes your word behind your head, then underlines it')
 def fx_crayon_write(c, e):
     al = fade(c, e)
     t = cached(e, 't', lambda: fit_text(e.o.get('text', 'NOBODY'), c.W * 0.82, 'hand', int(c.W * 0.17), fill=CRAYON, shadow=4))
@@ -278,7 +278,7 @@ def fx_crayon_write(c, e):
 
 
 # ---------- pack 6: FX-2 starters (added 3 Dec 2026) ----------
-@effect('fire-word', 'a huge white word slams in behind your head with a flickering flame beside it')
+@effect('flame-word', 'a huge white word slams in behind your head with a flickering flame beside it')
 def fx_fire_word(c, e):
     al = fade(c, e)
     t = cached(e, 't', lambda: fit_text(e.o.get('text', 'FIRE').upper(), c.W * 0.62, 'montb', int(c.W * 0.2), fill=(255, 255, 255), shadow=10))
@@ -291,7 +291,7 @@ def fx_fire_word(c, e):
         place(c, fl, x0 + (t.width + fl.width * 0.4) * s, cy - fl.height * 0.08 * fs, fs, sway, al * clamp(c.lt / 0.1), behind=True)
 
 
-@effect('confetti-slam', 'a word slams in above your head and confetti bursts out, some behind you, some in front')
+@effect('confetti-word', 'a word slams in above your head and confetti bursts out, some behind you, some in front')
 def fx_confetti_slam(c, e):
     al = fade(c, e, 0.3)
     t = cached(e, 't', lambda: fit_text(e.o.get('text', "LET'S GO").upper(), c.W * 0.78, 'anton', int(c.W * 0.19), fill=(255, 255, 255), shadow=10))

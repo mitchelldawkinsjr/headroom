@@ -2,7 +2,7 @@
 from ..core import *
 
 
-@effect('todo', 'a checklist card beside your head that ticks off as you talk')
+@effect('todo-card', 'a checklist card beside your head that ticks off as you talk')
 def fx_todo(c, e):
     items = e.o.get('text', 'drop your video into Claude|install the skill|type /effects').split('|')
     # ticks = video seconds when each item gets ticked (e.g. when you say it); default is evenly spaced
@@ -29,7 +29,7 @@ def fx_todo(c, e):
     place(c, shadowed(im, 14, 8, 90), x, max(im.height / 2 + c.H * 0.06, c.fy - c.fw * 1.4), 0.8 + 0.2 * pop, 0, clamp(c.lt / 0.12) * clamp((e.d - c.lt) / 0.2), behind=True)
 
 
-@effect('tap', 'a Follow button pops up and flips to Following')
+@effect('follow-button', 'a Follow button pops up and flips to Following')
 def fx_tap(c, e):
     at = float(e.o['at']) - e.start if 'at' in e.o else e.d * 0.45  # 'at' = video second of the tap
     bw, bh = int(c.W * 0.3), int(c.W * 0.09)
@@ -49,7 +49,7 @@ def fx_tap(c, e):
         place(c, ring, x, y, guard=True)
 
 
-@effect('countdown-flip', 'a 3, 2, 1 flip clock above your head')
+@effect('countdown-clock', 'a 3, 2, 1 flip clock above your head')
 def fx_countdown(c, e):
     n0 = int(e.o.get('from', 3)); seg = e.d / n0
     i = min(n0 - 1, int(c.lt / seg)); cur, prev = n0 - i, n0 - i + 1
@@ -71,7 +71,7 @@ def fx_countdown(c, e):
     place(c, shadowed(im, 16, 10, 120), c.W / 2 * 0.6 + c.fx * 0.4, y, 0.7 + 0.3 * ease_back(c.lt / 0.3), 0, clamp((e.d - c.lt) / 0.2), behind=True)
 
 
-@effect('checklist', 'a Claude task list builds under your chin: each step spins, then ticks green')
+@effect('task-progress', 'a Claude task list builds under your chin: each step spins, then ticks green')
 def fx_checklist(c, e):
     W, H = c.W, c.H; u = W / 1080; al = fade(c, e)
     rows = [x.split('::') for x in e.o.get('text', 'Found your face::every frame|Cut you out of the room::AI mask|Put the text behind you::depth|'
@@ -106,17 +106,17 @@ def fx_checklist(c, e):
     place(c, shadowed(g, 24, 12, 120), W / 2, cy, 1, 0, al * clamp(c.lt / 0.12), guard=True)
 
 
-@effect('glass-widgets', 'frosted glass phone widgets and mini artifacts float around your head, with an Edited by Claude pill')
+@effect('glass-dashboard', 'frosted glass phone widgets and mini artifacts float around your head, with an Edited by Claude pill')
 def fx_glass_widgets(c, e):
     (glass_widgets_v1 if e.o.get('look') == 'simple' else glass_widgets_v2)(c, e)
 
 
-@effect('comment-bar', 'an Instagram comments sheet above your head types your word, posts it, gets a heart and your reply')
+@effect('comment-typing', 'an Instagram comments sheet above your head types your word, posts it, gets a heart and your reply')
 def fx_comment_box(c, e):
     (comment_bar if e.o.get('look') == 'bar' else comment_sheet)(c, e)
 
 
-@effect('liquid-glass-graph', 'a liquid glass card floats under your chin while a graph climbs and the number counts up')
+@effect('growth-graph', 'a liquid glass card floats under your chin while a graph climbs and the number counts up')
 def fx_liquid_glass_graph(c, e):
     if e.o.get('look') == 'bento': return glass_bento(c, e)
     q = ease_out(c.lt / 0.4); al = fade(c, e) * clamp(c.lt / 0.12)
@@ -156,7 +156,7 @@ def fx_liquid_glass_graph(c, e):
     place(c, shadowed(im, max(10, W // 70), W // 90, 90), cx, cy, alpha=al, guard=True)
 
 
-@effect('switch-card', 'an iPhone settings card under your chin flips its switches on, one line at a time')
+@effect('toggle-card', 'an iPhone settings card under your chin flips its switches on, one line at a time')
 def fx_apple_toggles(c, e):
     rows = e.o.get('text', 'One clip|Type /effects|Zero editing apps').split('|')
     if e.o.get('pos', 'above') != 'below': face_cam(c, 1 + (float(e.o.get('zoom', 1.12)) - 1) * ease_out(c.lt / 0.5), 0.56)
@@ -190,7 +190,7 @@ def fx_apple_toggles(c, e):
     place(c, im, c.W / 2, cy + (1 - q) * c.W * 0.04, 0.6 + 0.4 * q, 0, al, behind=True)
 
 
-@effect('notif-stack', 'iMessage notifications pop in one after another, creamy glass with a soft glow, stacking up above the bottom of the frame')
+@effect('message-pops', 'iMessage notifications pop in one after another, creamy glass with a soft glow, stacking up above the bottom of the frame')
 def fx_messages(c, e):
     msgs = (e.o.get('text') or 'how did you edit this??|wait, which app is this|send me the effects pls|EFFECTS').split('|')
     title = e.o.get('title', 'Messages'); n = len(msgs); u = c.W / 2160
@@ -202,7 +202,7 @@ def fx_messages(c, e):
         msg_bubble(c, bottom - 165 * u - newer * 365 * u, title, msgs[k], clamp((c.lt - pops[k]) / 0.17) * out)
 
 
-@effect('select-resize', 'a blue selection box grabs your number and a cursor drags it bigger')
+@effect('drag-resize', 'a blue selection box grabs your number and a cursor drags it bigger')
 def fx_select_resize(c, e):
     al = fade(c, e) * clamp(c.lt / 0.08)
     if al <= 0: return
@@ -221,7 +221,7 @@ def fx_select_resize(c, e):
     cu = cached(e, 'cu', lambda: cursor(c.W * 0.045)); place(c, cu, x0 + bw + cu.width * 0.4, y0 + bh + cu.height * 0.4, 1, 0, al)
 
 
-@effect('wave-trim', 'the silent parts of your voice are trimmed away on screen until only your words are left')
+@effect('silence-trim', 'the silent parts of your voice are trimmed away on screen until only your words are left')
 def fx_wave_trim(c, e):
     al = pop(c, 0, 0.2) * fade(c, e)
     if al <= 0: return

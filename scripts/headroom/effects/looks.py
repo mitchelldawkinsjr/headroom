@@ -21,14 +21,14 @@ def fx_spotlight(c, e):
         c.img *= f[..., None]
 
 
-@effect('moody', 'a moody colour grade: darker, softer, teal shadows')
+@effect('moody-grade', 'a moody colour grade: darker, softer, teal shadows')
 def fx_moody(c, e):
     k = ramp(c, e, 0.35, 0)
     c.img = c.img * (1 - k) + grade(c.img, e.o.get('grade', 'moody')) * k
     vignette(c, 0.4 * k)
 
 
-@effect('swipe', 'a before and after slider that sweeps across you')
+@effect('before-after', 'a before and after slider that sweeps across you')
 def fx_swipe(c, e):
     after = grade(c.img, e.o.get('grade', 'moody'))
     p = c.lt / e.d
@@ -49,7 +49,7 @@ def fx_swipe(c, e):
         pill.alpha_composite(t, (8, 0)); place(c, pill, c.W * x, c.H * 0.88)
 
 
-@effect('uninstall', 'a glitchy uninstall bar that breaks the frame apart')
+@effect('glitch-bar', 'a glitchy uninstall bar that breaks the frame apart')
 def fx_uninstall(c, e):
     p = clamp(c.lt / e.d); g = p ** 1.6
     rnd = np.random.default_rng(int(c.t * 30))
@@ -71,7 +71,7 @@ def fx_uninstall(c, e):
     place(c, shadowed(im, 16, 8, 120), c.W / 2, c.H * 0.16, 0.8 + 0.2 * ease_back(c.lt / 0.3), 0, clamp(c.lt / 0.1))
 
 
-@effect('dot-reveal', 'your shot builds itself out of glowing dots, then snaps into the full picture')
+@effect('dot-build', 'your shot builds itself out of glowing dots, then snaps into the full picture')
 def fx_dot_reveal(c, e):
     p = clamp(c.lt / e.d); W, H = c.W, c.H
     cell = max(6, int(W * float(e.o.get('cell', 0.017)))); gh, gw = H // cell + 1, W // cell + 1
@@ -98,7 +98,7 @@ def fx_dot_reveal(c, e):
     c.img = dots * (1 - q) + c.img * q
 
 
-@effect('timeline', 'a dark red cinematic grade with an editing timeline, a REC timecode and a glowing playhead')
+@effect('edit-timeline', 'a dark red cinematic grade with an editing timeline, a REC timecode and a glowing playhead')
 def fx_timeline(c, e):
     studio = globals().get('studio_timeline')
     (studio if studio and e.o.get('look') != 'red' else red_timeline)(c, e)

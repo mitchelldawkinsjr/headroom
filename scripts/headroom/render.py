@@ -6,7 +6,7 @@ Quick check:   python fx.py --plan plan.json in.mp4 check.png --still 4.5
 Preview all:   python fx.py --sheet in.mp4 sheet.png --at 4.5
 List them:     python fx.py --list
 """
-import tempfile
+import tempfile, time
 from .core import *
 from . import effects, sfx  # noqa: F401  (importing effects registers them)
 
@@ -35,7 +35,7 @@ def read_frames(path, W, H, fr, ss=0.0, t=None):
             if len(b) < n: break
             yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
     finally:
-        if p.poll() is None: p.kill()
+        if p.poll() is None: p.kill(); p.wait()  # wait before closing the pipe, or ffmpeg logs a broken pipe
         p.stdout.close(); p.wait()
 
 
@@ -179,6 +179,17 @@ def encoder_args(fast):
     return ['-c:v', 'libx264', '-crf', '17', '-preset', 'medium']
 
 
+def chapter_effects(chapters, card=2.5):
+    """Plan "chapters": [{"title": "Pricing", "start": 62.0}, ...] becomes a chapter card at each start and one progress bar with marks."""
+    out = []
+    for k, ch in enumerate(chapters):
+        st = float(ch['start'])
+        out.append({'fx': 'chapter-card', 'start': st, 'end': st + float(ch.get('length', card)), 'text': ch['title'], 'sub': ch.get('sub', f'Chapter {k + 1:02d}')})
+    marks = '|'.join(str(float(ch['start'])) for ch in chapters if float(ch['start']) > 0)
+    out.append({'fx': 'progress-bar', 'start': 0, 'end': 1e9, 'marks': marks, 'sfx': 'none'})
+    return out
+
+
 def normalise(d):
     d['fx'] = ALIASES.get(d['fx'].lower().lstrip('/'), d['fx'].lower().lstrip('/'))
     if d['fx'] in LOOK_NAMES: d['fx'], look = LOOK_NAMES[d['fx']]; d.setdefault('look', look)
@@ -192,7 +203,7 @@ def print_list():
     for cat, items in by.items():
         print(f'\n{cat.upper()} ({len(items)})')
         for k, d in items: print(f'  {k:24s} {d}')
-    print(f'\n{len(EFFECTS)} effects. Old names still work: {", ".join(sorted(set(ALIASES) & {"apple-toggles", "messages", "comment-box"}))}')
+    print(f'\n{len(EFFECTS)} effects. Old names from before the rename still work (e.g. lean-in = quick-zoom, orbit = reel-orbit).')
 
 
 def contact_sheet(src, dst, at, fps, fr, dur, W, H, aw, ah, brand, cols=8):
@@ -212,7 +223,7 @@ def contact_sheet(src, dst, at, fps, fr, dur, W, H, aw, ah, brand, cols=8):
         c = ctx_for(frame, i, at, fps, W, H, masks, sm, i0, W / aw); c.lt = 1.0
         try:
             if name == 'captions' and not os.path.exists(f.o['words']): raise FileNotFoundError('run words.py first')
-            EFFECTS[name][0](c, f); im = Image.fromarray((np.clip(c.img, 0, 1) * 255 + 0.5).astype(np.uint8)); bad = None
+            run_effect(c, f); im = Image.fromarray((np.clip(c.img, 0, 1) * 255 + 0.5).astype(np.uint8)); bad = None
         except Exception as err:
             im = Image.new('RGB', (W, H), (90, 20, 24)); bad = f'{type(err).__name__}: {err}'
             if name != 'captions': failed.append((name, bad))
@@ -247,8 +258,9 @@ def main(argv=None):
     if a.list: return print_list()
     if a.sheet: src, dst = a.args[0], a.args[1]; plan = []
     elif a.plan:
-        src, dst = a.args[0], a.args[1]; plan = json.load(open(a.plan))
-        plan = plan.get('effects', plan) if isinstance(plan, dict) else plan
+        src, dst = a.args[0], a.args[1]; doc = json.load(open(a.plan))
+        plan = doc.get('effects', []) if isinstance(doc, dict) else doc
+        if isinstance(doc, dict) and doc.get('chapters'): plan = plan + chapter_effects(doc['chapters'])
     else:
         if len(a.args) != 3: ap.error('give an effect, an input video and an output file (or use --plan / --sheet / --list)')
         name, src, dst = a.args
@@ -307,7 +319,12 @@ def main(argv=None):
                                 '-i', src, *(['-i', tmp] if tmp else []), '-map', '0:v', *audio, *encoder_args(a.fast), '-pix_fmt', 'yuv420p',
                                 '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
     print('Pass 2: adding the effects...', flush=True)
-    sc = W / aw
+    sc = W / aw; n_out = len(stills) if stills else total
+    if not stills:
+        busy = sum(1 for i in range(total) if any(f.start <= i / fps < f.end for f in fxs))
+        est = busy * W * H * 8e-8 + (total - busy) * W * H * 4e-9  # seconds; rough (M-series Mac, typical effects)
+        if est > 30: print(f'  about {est / 60:.0f} min to go (estimate)' if est >= 90 else f'  about {est:.0f} s to go (estimate)', flush=True)
+    t_start = time.time()
     try:
         for k, frame in enumerate(read_frames(src, W, H, fr, ss=i0 / fps, t=(i1 - i0) / fps + 0.05 if stills else None)):
             i = i0 + k; t = i / fps
@@ -318,14 +335,16 @@ def main(argv=None):
             if act:
                 c = ctx_for(frame, i, t, fps, W, H, masks, sm, i0, sc)
                 for f in act:
-                    c.lt = t - f.start; EFFECTS[f.name][0](c, f)
+                    c.lt = t - f.start; run_effect(c, f)
                 frame = (np.clip(c.img, 0, 1) * 255 + 0.5).astype(np.uint8)
             if stills is not None:
                 out = dst if len(stills) == 1 else dst.replace('.png', f'_{t:.2f}.png')
                 cv2.imwrite(out, cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)); print('saved', out)
             else:
                 enc.stdin.write(frame.tobytes())
-                if k % int(fps * 5) == 0: print(f'  {t:5.1f}s / {dur:.1f}s', flush=True)
+                if k % int(fps * 5) == 0:
+                    left = (time.time() - t_start) / max(1, k) * (n_out - k)
+                    print(f'  {t:5.1f}s / {dur:.1f}s' + (f'   ~{int(left // 60)}:{int(left % 60):02d} left' if k else ''), flush=True)
         if enc:
             enc.stdin.close()
             if enc.wait(): sys.exit('ffmpeg could not write the video (see the error above)')

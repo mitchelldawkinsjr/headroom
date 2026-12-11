@@ -44,9 +44,12 @@ ALIASES = {'the-noise': 'noise', 'the-lineup': 'lineup', 'bill': 'the-bill', 'to
 
 
 LOOK_NAMES = {'glitter-spotlight': ('spotlight', 'sparkle'), 'glitter': ('spotlight', 'sparkle')}  # a named look of another effect
+# effects were renamed to plainer names on 11 Dec 2026; the old names (and aliases pointing at them) keep working
+RENAMED = {'locked-on': 'face-lock', 'lean-in': 'quick-zoom', 'pause-point': 'freeze-arrow', 'reel-frame': 'phone-shrink', 'rabbit-hole': 'tunnel-spin', 'slow-push': 'slow-zoom', 'over-the-shoulder-zoom': 'corner-zoom', 'speed-ramp': 'speed-zoom', 'moody': 'moody-grade', 'swipe': 'before-after', 'uninstall': 'glitch-bar', 'dot-reveal': 'dot-build', 'timeline': 'edit-timeline', 'backdrop-word': 'big-word-behind', 'the-bill': 'receipt-print', 'red-collage': 'red-poster', 'pastel-word': 'pastel-profile', 'huge-strike': 'cross-out-word', 'crayon-write': 'crayon-word', 'fire-word': 'flame-word', 'match-cut': 'news-cut', 'cover-star': 'magazine-cover', 'headline-wall': 'headline-pile', 'confetti-slam': 'confetti-word', 'shortcut-rain': 'key-rain', 'noise': 'reel-pile', 'lineup': 'tile-arc', 'orbit': 'reel-orbit', 'carousel-spin': 'reel-carousel', 'profile-wall': 'grid-wall', 'place-in-grid': 'you-in-grid', 'fan-build': 'card-fan', 'logo-pop': 'logo-orbit', 'check-pills': 'pill-clicks', 'broll-split': 'broll-panel', 'todo': 'todo-card', 'checklist': 'task-progress', 'comment-bar': 'comment-typing', 'tap': 'follow-button', 'notif-stack': 'message-pops', 'switch-card': 'toggle-card', 'glass-widgets': 'glass-dashboard', 'liquid-glass-graph': 'growth-graph', 'select-resize': 'drag-resize', 'wave-trim': 'silence-trim', 'countdown-flip': 'countdown-clock', 'reject-stamp': 'red-stamp', 'scribble': 'marker-doodles', 'tape-label': 'tape-strip', 'split-headline': 'headline-slide', 'headline-box': 'headline-zoom', 'knockout-text': 'cutout-word', 'screen-pip': 'screen-share', 'subscribe-nudge': 'subscribe-button'}
+ALIASES = {**{k: RENAMED.get(v, v) for k, v in ALIASES.items()}, **RENAMED}
 
 
-CARD_FX = ('logo-pop', 'fan-build', 'noise', 'orbit', 'carousel-spin', 'place-in-grid', 'check-pills', 'profile-wall', 'phone-fan', 'broll-split', 'timeline')
+CARD_FX = ('screen-share', 'logo-orbit', 'card-fan', 'reel-pile', 'reel-orbit', 'reel-carousel', 'you-in-grid', 'pill-clicks', 'grid-wall', 'phone-fan', 'broll-panel', 'edit-timeline')
 
 
 def effect(name, desc):
@@ -1098,6 +1101,52 @@ INKY, TAPE, CRAYON, CREAMY = (23, 23, 27), (255, 225, 77), (200, 40, 56), (253, 
 
 
 def above_head(c, h): return max(c.H * 0.12 + h / 2, c.fy - c.fw * 1.75)
+
+
+# ---------- landscape: effects built for a vertical frame get the free side of a wide one ----------
+def wide(c): return c.W > c.H * 1.15
+
+
+def side_column(c, max_ratio=0.8):
+    """(x0, x1) of a tall column in the bigger empty space beside the face, at most max_ratio * H wide."""
+    g = c.fw * 1.35  # face box plus hair and shoulders
+    left, right = c.fx - g, c.W - (c.fx + g)
+    a, b = (0.0, max(left, c.W * 0.25)) if left >= right else (min(c.fx + g, c.W * 0.75), float(c.W))
+    w = min((b - a) * 0.94, c.H * max_ratio); mid = (a + b) / 2
+    x0 = int(clamp(mid - w / 2, 0, c.W - w)); return x0, x0 + int(w)
+
+
+class Column:
+    """A vertical slice of the frame that an effect can draw on as if it were the whole (portrait) frame."""
+    def __init__(self, c, x0, x1, face_y, face_w):
+        self.__dict__.update(c.__dict__)
+        self.W = x1 - x0; self.img = c.img[:, x0:x1].copy(); self.m = c.m[:, x0:x1].copy()
+        self.fx, self.fy, self.fw = self.W / 2, c.H * face_y, self.W * face_w  # a stand-in face: effects anchor to it
+
+
+# name -> how the effect behaves in a wide frame (see run_effect). face_y: where the stand-in face sits in the column
+# (effects place things above or below it), opts: option overrides while drawing there, pre: run on the full frame first.
+WIDE = {
+    'message-pops':    {'face_y': 0.3},
+    'toggle-card':    {'face_y': 0.9, 'opts': {'zoom': 1.0}},
+    'headline-zoom':   {'face_y': 0.95, 'opts': {'zoom': 1.0}, 'pre': lambda c, e: face_cam(c, 1 + (float(e.o.get('zoom', 1.2)) - 1) * ease_out(c.lt / 0.22), 0.45)},
+    'headline-slide': {'face_y': 0.9, 'opts': {'push': 0, 'height': 1.0}},
+    'red-stamp':   {'face_y': 0.12},
+    'crayon-word':   {'face_y': 0.85},
+}
+
+
+def run_effect(c, e):
+    """Draw one effect on the frame. In a wide frame, effects listed in WIDE draw in the free column beside you."""
+    fn = EFFECTS[e.name][0]; how = WIDE.get(e.name)
+    if not how or not wide(c) or e.o.get('layout') == 'full': return fn(c, e)
+    if how.get('pre'): how['pre'](c, e)
+    if 'col' not in e.state: e.state['col'] = side_column(c)  # fixed on the first frame, so it doesn't jitter
+    x0, x1 = e.state['col']; col = Column(c, x0, x1, how.get('face_y', 0.5), how.get('face_w', 0.28))
+    saved = e.o; e.o = {**e.o, **how.get('opts', {})}
+    try: fn(col, e)
+    finally: e.o = saved
+    c.img[:, x0:x1] = col.img
 
 
 __all__ = [k for k in dir() if not k.startswith('__')]  # export the _cache dicts too

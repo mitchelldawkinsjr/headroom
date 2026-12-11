@@ -2,7 +2,7 @@
 from ..core import *
 
 
-@effect('locked-on', 'corner brackets snap onto your face and the camera follows you')
+@effect('face-lock', 'corner brackets snap onto your face and the camera follows you')
 def fx_locked_on(c, e):
     face_cam(c, 1 + (float(e.o.get('zoom', 1.35)) - 1) * ease_out(c.lt / 0.6))
     snap = ease_out(c.lt / 0.22); s = c.fw * 0.85 * (1 + 0.6 * (1 - snap))
@@ -17,13 +17,13 @@ def fx_locked_on(c, e):
     place(c, pill, c.fx, c.fy + s * 1.25 + pill.height, alpha=clamp((c.lt - 0.15) / 0.15) * al, guard=True)
 
 
-@effect('lean-in', 'a fast punch-in on one word')
+@effect('quick-zoom', 'a fast punch-in on one word')
 def fx_lean_in(c, e):
     z = float(e.o.get('zoom', 1.45))
     face_cam(c, 1 + (z - 1) * ease_out(c.lt / float(e.o.get('speed', 0.18))), 0.42)
 
 
-@effect('pause-point', 'freeze the frame and point at something with a hand-drawn arrow')
+@effect('freeze-arrow', 'freeze the frame and point at something with a hand-drawn arrow')
 def fx_pause_point(c, e):
     if 'f' not in e.state: e.state['f'] = (c.img.copy(), c.m.copy(), c.fx, c.fy, c.fw)
     img, m, c.fx, c.fy, c.fw = e.state['f']; c.img, c.m = img.copy(), m
@@ -43,7 +43,7 @@ def fx_pause_point(c, e):
     place(c, lab, tx, ty - lab.height * 0.2, 0.7 + 0.3 * ease_back(c.lt / 0.3), -6, clamp(c.lt / 0.1), guard=True)
 
 
-@effect('reel-frame', 'your video shrinks into an Instagram reel card')
+@effect('phone-shrink', 'your video shrinks into an Instagram reel card')
 def fx_reel_frame(c, e):
     k = ease_out(c.lt / 0.35) * clamp((e.d - c.lt) / 0.3)
     if k <= 0: return
@@ -64,7 +64,7 @@ def fx_reel_frame(c, e):
     comp(c, hdl, x0 + c.W * 0.03, y0 + ih - hdl.height - c.W * 0.04, k)
 
 
-@effect('rabbit-hole', 'the frame tunnels into itself, spinning')
+@effect('tunnel-spin', 'the frame tunnels into itself, spinning')
 def fx_rabbit_hole(c, e):
     k = ease_out(c.lt / 0.4) * clamp((e.d - c.lt) / 0.3)
     if k <= 0: return
@@ -91,7 +91,7 @@ def fx_rabbit_hole(c, e):
     c.img = out * (1 - m) + src * m
 
 
-@effect('slow-push', 'a slow cinematic push-in from the wide shot to your face, the room melting out of focus')
+@effect('slow-zoom', 'a slow cinematic push-in from the wide shot to your face, the room melting out of focus')
 def fx_slow_push(c, e):
     p = ease_inout(c.lt / e.d)
     face_cam(c, 1 + (float(e.o.get('zoom', 1.6)) - 1) * p, 0.4)
@@ -102,7 +102,7 @@ def fx_slow_push(c, e):
     vignette(c, 0.25 * p)
 
 
-@effect('over-the-shoulder-zoom', 'the camera pushes into one top corner, a liquid glass graph pops beside your head, then the other corner with a second graph')
+@effect('corner-zoom', 'the camera pushes into one top corner, a liquid glass graph pops beside your head, then the other corner with a second graph')
 def fx_over_the_shoulder_zoom(c, e):
     p = clamp(c.lt / e.d); z0 = float(e.o.get('zoom', 2.0))
     lx, rx = c.fx - c.W * 0.17, c.fx + c.W * 0.19
@@ -120,7 +120,7 @@ def fx_over_the_shoulder_zoom(c, e):
     c.img = c.img * (1 - m) + me * m   # your head stays in front of the cards
 
 
-@effect('speed-ramp', 'the camera surges in with motion blur while a speed-curve panel above your head ramps 1x to 4x and back')
+@effect('speed-zoom', 'the camera surges in with motion blur while a speed-curve panel above your head ramps 1x to 4x and back')
 def fx_speed_ramp(c, e):
     u = clamp(c.lt / e.d); top = float(e.o.get('to', 4.0))
     v = 1 + (top - 1) * math.exp(-((u - 0.5) / 0.17) ** 2); b = (v - 1) / max(0.01, top - 1)

@@ -52,6 +52,6 @@ tests/smoke.py             renders every effect; run it after any change
 Add an effect: write a function in the right `effects/` module with `@effect('name', 'what it does')`, then run `.venv/bin/python tests/smoke.py`.
 
 ## Credits and licences
-- Started from the "45 starter video effects for Claude" pack credited to @vibha.in.progress, then extended with help from Grok, Sol and Claude. **No licence has been chosen for the code yet**, so check with the original author before redistributing.
+- Code: MIT licence, see [LICENSE](LICENSE). The fonts and models below keep their own licences.
 - Fonts: SIL Open Font License 1.1 (Permanent Marker: Apache 2.0); licence files are in `fonts/`.
 - Models: YuNet (MIT) and MediaPipe Selfie Segmenter (Apache 2.0); see `models/NOTICE.md`.

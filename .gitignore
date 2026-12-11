@@ -1,0 +1,16 @@
+# setup.sh installs Python here
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# files the tools write next to your videos
+*.track.npz
+*.words.json
+*_effects.json
+*_effects.mp4
+check*.png
+sheet*.png
+# your private effects
+scripts/fx_private.py
+tests/out/
+previews/

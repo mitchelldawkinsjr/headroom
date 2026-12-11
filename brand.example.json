@@ -1,0 +1,10 @@
+{
+  "defaults": {
+    "color": "#ff3b30",
+    "name": "Your Name",
+    "handle": "@yourhandle"
+  },
+  "fonts": {
+    "bold": "fonts/ArchivoBlack-Regular.ttf"
+  }
+}
